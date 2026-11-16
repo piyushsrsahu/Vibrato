@@ -63,3 +63,31 @@ problems hit. Used as input for the final report.
   synthetic ranges, stability feature semantics, models on unseen seeds,
   quality on scored takes and synthesised audio, `fit` report, folder loader.
   71 tests pass in ~10 s. Full training run takes ~70 s.
+
+## Increment 4 - Streamlit UI and SQLite history
+
+- `vibrato/history.py`: `sessions` table, `connect` (creates folder + table),
+  `add` (column whitelist + bound parameters, so no SQL injection), `fetch`
+  (chronological, optional exercise filter, returns a DataFrame), `clear`.
+  DB path defaults to `data/history.db`, overridable with `VIBRATO_DB`.
+- `app.py`: sidebar for exercise settings (melody / single note, transpose,
+  tempo, ignore octave); tabs:
+  - **Practice**: target notes, synthesised reference player, record
+    (`st.audio_input`) or upload, metrics, coaching tip, pitch-vs-target chart
+    with a +/-50 cent band, per-note dot chart, auto-save to history.
+  - **Voice type**: range recording, predicted type with probabilities,
+    detected range, suggested transpose for the built-in melodies.
+  - **History**: summary metrics, progress chart per exercise (time in tune,
+    notes in tune or average error), table, clear-all with confirmation.
+- Streamlit reruns the whole script on every interaction, so analysis is
+  cached on the audio bytes (`st.cache_data`) and each take is saved once,
+  keyed on the upload's `file_id` + exercise.
+- Manual check in the browser with a generated take (C major scale at 80 BPM
+  against a 100 BPM reference, 5.5 Hz vibrato, A4 sung 70 cents flat):
+  88% notes in tune, 87% time in tune, 19 cents average, "steady",
+  "furthest off: A4 (-70 cents)". Voice tab on a synthetic tenor clip: tenor, 84%.
+- UI fixes after the manual check: per-note bars were invisible for notes
+  that were spot on (0 cents) -> switched to a dot chart; similar colours for
+  exercises in the history chart -> qualitative palette; raw column names in
+  the history table -> labelled columns.
+- Tests: `test_history.py` (9). 80 tests pass.
