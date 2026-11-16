@@ -1,0 +1,211 @@
+{
+  "sklearn": "1.9.1",
+  "voice_type": {
+    "data": "synthetic",
+    "train_size": 480,
+    "test_size": 120,
+    "accuracy": 0.9583,
+    "cv5_accuracy": 0.9417,
+    "labels": [
+      "alto",
+      "bass",
+      "soprano",
+      "tenor"
+    ],
+    "confusion": [
+      [
+        29,
+        0,
+        1,
+        0
+      ],
+      [
+        0,
+        30,
+        0,
+        0
+      ],
+      [
+        1,
+        0,
+        29,
+        0
+      ],
+      [
+        1,
+        2,
+        0,
+        27
+      ]
+    ],
+    "per_class": {
+      "alto": {
+        "precision": 0.9354838709677419,
+        "recall": 0.9666666666666667,
+        "f1-score": 0.9508196721311475,
+        "support": 30.0
+      },
+      "bass": {
+        "precision": 0.9375,
+        "recall": 1.0,
+        "f1-score": 0.967741935483871,
+        "support": 30.0
+      },
+      "soprano": {
+        "precision": 0.9666666666666667,
+        "recall": 0.9666666666666667,
+        "f1-score": 0.9666666666666667,
+        "support": 30.0
+      },
+      "tenor": {
+        "precision": 1.0,
+        "recall": 0.9,
+        "f1-score": 0.9473684210526315,
+        "support": 30.0
+      },
+      "accuracy": 0.9583333333333334,
+      "macro avg": {
+        "precision": 0.9599126344086022,
+        "recall": 0.9583333333333334,
+        "f1-score": 0.9581491738335791,
+        "support": 120.0
+      },
+      "weighted avg": {
+        "precision": 0.9599126344086021,
+        "recall": 0.9583333333333334,
+        "f1-score": 0.9581491738335791,
+        "support": 120.0
+      }
+    },
+    "top_features": [
+      [
+        "pitch_p50",
+        0.1901
+      ],
+      [
+        "pitch_p5",
+        0.1473
+      ],
+      [
+        "pitch_p95",
+        0.1213
+      ],
+      [
+        "mfcc8_std",
+        0.0615
+      ],
+      [
+        "mfcc11_std",
+        0.0544
+      ],
+      [
+        "mfcc10_std",
+        0.0544
+      ],
+      [
+        "mfcc1_mean",
+        0.0498
+      ],
+      [
+        "mfcc12_std",
+        0.0405
+      ]
+    ]
+  },
+  "quality": {
+    "data": "synthetic",
+    "train_size": 960,
+    "test_size": 240,
+    "accuracy": 0.9917,
+    "cv5_accuracy": 0.9875,
+    "labels": [
+      "off-key",
+      "steady",
+      "wobbly"
+    ],
+    "confusion": [
+      [
+        79,
+        1,
+        0
+      ],
+      [
+        0,
+        80,
+        0
+      ],
+      [
+        0,
+        1,
+        79
+      ]
+    ],
+    "per_class": {
+      "off-key": {
+        "precision": 1.0,
+        "recall": 0.9875,
+        "f1-score": 0.9937106918238994,
+        "support": 80.0
+      },
+      "steady": {
+        "precision": 0.975609756097561,
+        "recall": 1.0,
+        "f1-score": 0.9876543209876543,
+        "support": 80.0
+      },
+      "wobbly": {
+        "precision": 1.0,
+        "recall": 0.9875,
+        "f1-score": 0.9937106918238994,
+        "support": 80.0
+      },
+      "accuracy": 0.9916666666666667,
+      "macro avg": {
+        "precision": 0.991869918699187,
+        "recall": 0.9916666666666667,
+        "f1-score": 0.991691901545151,
+        "support": 240.0
+      },
+      "weighted avg": {
+        "precision": 0.9918699186991871,
+        "recall": 0.9916666666666667,
+        "f1-score": 0.991691901545151,
+        "support": 240.0
+      }
+    },
+    "top_features": [
+      [
+        "abs_mean",
+        0.2913
+      ],
+      [
+        "median_abs",
+        0.1745
+      ],
+      [
+        "std",
+        0.1548
+      ],
+      [
+        "frac_in_tune",
+        0.1424
+      ],
+      [
+        "wobble_rate",
+        0.0877
+      ],
+      [
+        "mean",
+        0.0595
+      ],
+      [
+        "wobble_std",
+        0.0358
+      ],
+      [
+        "jitter",
+        0.0291
+      ]
+    ]
+  }
+}
