@@ -30,7 +30,7 @@ presentation layer; all signal processing, scoring, ML and storage live in the
 | `vibrato/synthetic.py` | Synthetic singing and pitch-error contours for training/tests | `voice`, `error_contour` |
 | `vibrato/classify.py` | Load saved models and run predictions | `load`, `voice_type`, `quality` |
 | `vibrato/history.py` | SQLite persistence of practice sessions | `connect`, `add`, `fetch`, `clear` |
-| `scripts/train_models.py` | Train and evaluate both RandomForest models, save to `models/` | CLI |
+| `train.py` | Train and evaluate both RandomForest models, save to `models/` | CLI |
 | `app.py` | Streamlit UI | - |
 
 ## 3. Data flow (practise a melody)
@@ -99,9 +99,20 @@ computed on absolute pitch along the chosen path.
 **Voice type model:** RandomForest on 29 features: 5th/50th/95th percentile
 of sung MIDI pitch + mean and std of 13 MFCCs over voiced frames.
 
-**Quality model:** RandomForest on 8 features of the cents-error contour:
-mean, |mean|, median |error|, overall std, std after removing the slow trend,
-dominant oscillation rate, frame-to-frame jitter and fraction in tune.
+**Quality model:** RandomForest on 9 features of the cents-error contour:
+mean, |mean|, median |error|, overall std, std of the slow trend (0.5 s moving
+average), std of what is left after removing the trend, dominant oscillation
+rate of that residual (FFT peak, 0.5-12 Hz), frame-to-frame jitter and
+fraction in tune. The oscillation rate is what separates healthy vibrato
+(5-7 Hz) from a wobble (1-4 Hz).
+
+**Training data:** `vibrato/synthetic.py` generates (a) source-filter singing
+(harmonic glottal source with spectral tilt, vibrato, portamento, three
+formant resonators scaled per voice type) as short scales inside each voice
+type's range, and (b) simulated cents-error contours for each quality label,
+including scoops at note changes and deliberately overlapping class
+boundaries. `train.py --voice-data DIR` retrains the voice model on real
+recordings arranged as `DIR/<type>/*.wav`.
 
 ## 6. Database schema
 

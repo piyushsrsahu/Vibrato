@@ -37,3 +37,29 @@ problems hit. Used as input for the final report.
   perfect, tempo x0.5-x2, sharp/flat, one wrong note, octave, gaps, rests),
   `test_integration.py` (7, synthesised audio through pYIN + DTW, WAV round trip,
   added noise). 52 tests pass in ~3 s.
+
+## Increment 3 - Machine learning
+
+- `vibrato/synthetic.py`: source-filter singing generator (harmonic source,
+  spectral tilt, vibrato, portamento, 3 formant resonators scaled per voice
+  type) and simulated cents-error contours for steady / wobbly / off-key.
+- `vibrato/features.py`: 29 voice features (pitch p5/p50/p95 + MFCC 1-13
+  mean/std over voiced frames; c0 dropped because it only tracks mic gain) and
+  9 stability features (trend vs residual, FFT wobble rate, jitter, ...).
+- `train.py`: builds datasets, 80/20 split + 5-fold CV, prints report and
+  confusion matrix, refits on all data, saves `models/*.joblib` + `metrics.json`.
+  Supports real data with `--voice-data DIR/<type>/*.wav` (long files chunked to 3 s).
+- `vibrato/classify.py`: model loading and prediction helpers for the UI.
+- Iterations on the training data:
+  1. Voice clips of 3-6 random notes -> 83% test accuracy, soprano often
+     predicted as alto. Changed clips to short scales covering 50-100% of the
+     range, matching what the app asks the user to sing -> 96% (CV 94%).
+  2. Quality contours first gave 100% (classes too far apart). Made the
+     boundaries overlap (biases near +/-45 cents, smaller wobbles) -> 99% (CV 98.75%).
+- Checked the quality model on real scoring output: clean take -> steady,
+  +80 / -60 cents -> off-key, 2.5 Hz +/-90 cent wobble -> wobbly (even though
+  all notes were "in tune"), 6 Hz vibrato -> steady.
+- Tests: `test_classify.py` (19): feature shape and volume invariance, silence,
+  synthetic ranges, stability feature semantics, models on unseen seeds,
+  quality on scored takes and synthesised audio, `fit` report, folder loader.
+  71 tests pass in ~10 s. Full training run takes ~70 s.
