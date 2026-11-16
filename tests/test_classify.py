@@ -1,3 +1,5 @@
+import json
+
 import librosa
 import numpy as np
 import pytest
@@ -137,3 +139,15 @@ def test_folder_voices_reads_labelled_folders(tmp_path):
     X, y = train.folder_voices(tmp_path)
     assert X.shape == (4, 29)  # two 3 s chunks per 6.5 s file
     assert sorted(y) == ["bass", "bass", "soprano", "soprano"]
+
+
+def test_train_cli_writes_models(tmp_path, monkeypatch):
+    out = tmp_path / "models"
+    argv = ["train.py", "--n-voice", "8", "--n-quality", "20", "--seed", "2", "--out", str(out)]
+    monkeypatch.setattr("sys.argv", argv)
+    train.main()
+    metrics = json.loads((out / "metrics.json").read_text())
+    assert metrics["voice_type"]["data"] == "synthetic"
+    assert metrics["quality"]["test_size"] == 12
+    clf = classify.load("quality", folder=out)
+    assert classify.quality(clf, np.zeros(200)) in synthetic.QUALITY
