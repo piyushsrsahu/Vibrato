@@ -7,3 +7,5 @@ data/
 datasets/
 *.db
 .streamlit/secrets.toml
+.coverage
+htmlcov/
