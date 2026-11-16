@@ -130,15 +130,42 @@ def test_fit_reports_metrics():
 
 def test_folder_voices_reads_labelled_folders(tmp_path):
     rng = np.random.default_rng(9)
-    for kind in ("bass", "soprano"):
-        (tmp_path / kind).mkdir()
-        sf.write(
-            tmp_path / kind / "take.wav", synthetic.voice(kind, seconds=6.5, rng=rng), pitch.SR
-        )
+    (tmp_path / "bass" / "ann").mkdir(parents=True)
+    (tmp_path / "soprano").mkdir()
+    sf.write(tmp_path / "bass/ann/a.wav", synthetic.voice("bass", 6.5, rng=rng), pitch.SR)
+    sf.write(tmp_path / "soprano/bea.wav", synthetic.voice("soprano", 6.5, rng=rng), pitch.SR)
+    rest = np.concatenate([synthetic.voice("bass", 1.0, rng=rng), np.zeros(2 * pitch.SR)])
+    sf.write(tmp_path / "bass/ann/b.wav", rest, pitch.SR)  # mostly silence, skipped
     (tmp_path / "notes.txt").write_text("ignored")
-    X, y = train.folder_voices(tmp_path)
+    X, y, singers = train.folder_voices(tmp_path, chunk=3.0)
     assert X.shape == (4, 29)  # two 3 s chunks per 6.5 s file
-    assert sorted(y) == ["bass", "bass", "soprano", "soprano"]
+    assert list(y) == ["bass", "bass", "soprano", "soprano"]
+    assert list(singers) == ["bass/ann", "bass/ann", "soprano/bea", "soprano/bea"]
+
+
+def test_fit_holds_out_whole_singers():
+    rng = np.random.default_rng(4)
+    y = np.repeat(["bass", "soprano"], 12)
+    groups = np.array([f"{k}/{i // 4}" for i, k in enumerate(y)])  # 3 singers per class
+    X = rng.normal(size=(24, 3)) + (y == "soprano")[:, None] * 3
+    _, report = train.fit(X, y, ["a", "b", "c"], groups=groups)
+    assert report["cv_folds"] == 3
+    test = set(report["test_singers"])
+    assert len(test) == 2 and {s.split("/")[0] for s in test} == {"bass", "soprano"}
+    assert report["test_size"] == 8
+    assert np.array(report["cv_confusion"]).sum() == 24  # every row predicted once
+
+
+def test_fit_extra_data_is_training_only():
+    rng = np.random.default_rng(6)
+    y = np.repeat(["bass", "soprano"], 12)
+    groups = np.array([f"{k}/{i // 4}" for i, k in enumerate(y)])
+    X = rng.normal(size=(24, 3)) + (y == "soprano")[:, None] * 3
+    extra = rng.normal(size=(10, 3)), np.array(["tenor"] * 10)
+    clf, report = train.fit(X, y, ["a", "b", "c"], groups=groups, extra=extra)
+    assert "tenor" in clf.classes_ and "tenor" in report["labels"]
+    assert report["test_size"] == 8 and report["train_size"] == 16 + 10
+    assert np.array(report["cv_confusion"]).sum() == 24
 
 
 def test_train_cli_writes_models(tmp_path, monkeypatch):
@@ -151,3 +178,21 @@ def test_train_cli_writes_models(tmp_path, monkeypatch):
     assert metrics["quality"]["test_size"] == 12
     clf = classify.load("quality", folder=out)
     assert classify.quality(clf, np.zeros(200)) in synthetic.QUALITY
+
+
+def test_train_cli_with_real_folder(tmp_path, monkeypatch):
+    rng = np.random.default_rng(11)
+    for kind in ("bass", "soprano"):
+        for singer in ("a", "b"):
+            (tmp_path / "voice" / kind / singer).mkdir(parents=True)
+            take = synthetic.voice(kind, 6.5, rng=rng)
+            sf.write(tmp_path / "voice" / kind / singer / "take.wav", take, pitch.SR)
+    out = tmp_path / "models"
+    argv = ["train.py", "--voice-data", str(tmp_path / "voice"), "--n-voice", "4"]
+    monkeypatch.setattr("sys.argv", argv + ["--n-quality", "20", "--out", str(out)])
+    train.main()
+    report = json.loads((out / "metrics.json").read_text())["voice_type"]
+    assert report["data"].endswith("+ 16 synthetic (training only)")
+    assert report["test_size"] == 2 and len(report["test_singers"]) == 2
+    probs = classify.voice_type(classify.load("voice_type", out), take, pitch.SR)
+    assert set(probs) == set(synthetic.VOICE_TYPES)
