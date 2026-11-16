@@ -1,0 +1,15 @@
+[project]
+name = "vibrato"
+version = "0.1.0"
+description = "Singing pitch trainer: pYIN pitch tracking, DTW scoring and voice-type classification"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+markers = [
+    "slow: trains or runs the full pipeline, takes a few seconds",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+]
