@@ -75,4 +75,14 @@ that one developer is enough. See section 7 for actual size.
 
 ## 7. Actuals
 
-Filled in at the end of the project (see `06_final_report.md`).
+| Item | Planned | Actual |
+|---|---|---|
+| Increments delivered | 5 | 5, in planned order |
+| Source size | 1.2 KLOC | 0.84 KLOC (+ ~0.77 KLOC tests) |
+| COCOMO effort | 2.9 PM | 2.0 PM on actual size |
+| Automated tests | unit + integration + functional | 93 tests, 98% coverage |
+| Risk "no real labelled data" | mitigated with synthetic data | happened; synthetic data + retraining script used |
+| Risk "repeated notes merge" | per-note median | happened; documented as a limitation |
+| Unplanned work | - | DTW key-offset search after tests exposed a scoring defect |
+
+See `06_final_report.md` for the full summary.

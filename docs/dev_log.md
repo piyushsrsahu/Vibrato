@@ -91,3 +91,19 @@ problems hit. Used as input for the final report.
   exercises in the history chart -> qualitative palette; raw column names in
   the history table -> labelled columns.
 - Tests: `test_history.py` (9). 80 tests pass.
+
+## Increment 5 - Functional tests, README, cleanup
+
+- `tests/test_app.py` (12): drives `app.py` headlessly with Streamlit AppTest,
+  injecting WAV recordings into `st.audio_input` / `st.file_uploader`. Covers
+  all four use cases plus wrong key, ignore octave, slower take, upload,
+  silent take, single save per take and clear history.
+- Added an end-to-end test of `train.py` writing models to a temp folder
+  (coverage of `train.py` 59% -> 93%).
+- Formatted with Black (line length 100), linted with Ruff (pyflakes,
+  pycodestyle, isort, bugbear); rewrote two spots Black made hard to read.
+- README with setup, usage, scoring explanation, layout, tests, retraining.
+- Test report (`04_testing.md`), final report summary (`06_final_report.md`),
+  project plan actuals.
+- Final numbers: 93 tests, 98% coverage, 0.84 KLOC source, 0.56 s to analyse
+  an 11 s take on an Apple M1.
