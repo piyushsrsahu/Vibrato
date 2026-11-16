@@ -75,14 +75,31 @@ RandomForest, the web UI) comes from mature libraries; COCOMO counts code
 written, not functionality reused. All five planned increments were delivered
 in order. (Plan: `05_project_plan.md`.)
 
-## 8. Limitations
+## 8. Figures
+
+All in `docs/figures/`. Screenshots were taken from the running app with
+generated audio (a C major scale at 80 BPM with vibrato and A4 sung 70 cents
+flat; a synthetic tenor scale) and a history database seeded with sample
+sessions, so they illustrate the UI rather than real student data.
+
+| File | Shows |
+|---|---|
+| `architecture.png` | layered architecture |
+| `app_home.png` | Practice tab before recording |
+| `practice_result.png` | score, coaching tip, pitch-vs-target chart, per-note chart |
+| `voice_type.png` | voice type prediction and detected range |
+| `history.png` | progress chart and session table |
+| `dtw_key_fix.png` | defect D1: plain DTW vs key-offset search on a semitone-sharp take |
+| `confusion.png` | held-out confusion matrices of both models |
+
+## 9. Limitations
 
 - Analysis after recording, not live.
 - Bundled models trained on synthetic data.
 - Repeated identical notes are indistinguishable by pitch alone.
 - Monophonic input, equal temperament at A4 = 440 Hz.
 
-## 9. Future work
+## 10. Future work
 
 1. Retrain the voice-type model on VocalSet or recordings from classmates
    (`train.py --voice-data`), and measure accuracy on real singers.
@@ -91,7 +108,7 @@ in order. (Plan: `05_project_plan.md`.)
 4. Per-student profiles in the database for a teacher view.
 5. Indian classical mode: just-intonation swaras relative to a chosen Sa.
 
-## 10. References
+## 11. References
 
 1. M. Mauch and S. Dixon, "pYIN: A fundamental frequency estimator using
    probabilistic threshold distributions," ICASSP 2014.
