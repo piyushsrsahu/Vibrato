@@ -14,8 +14,10 @@ GREEN, RED, BLUE = "#2ea043", "#d1242f", "#1f6feb"
 AUDIO_TYPES = ["wav", "mp3", "ogg", "flac", "m4a"]
 TIPS = {
     "steady": "Nice and steady - the pitch holds well.",
-    "wobbly": "The pitch wavers slowly around the note. Keep the breath supported and hold the note still.",
-    "off-key": "Steady, but consistently away from the target. Listen to the reference again and match it before singing.",
+    "wobbly": "The pitch wavers slowly around the note. "
+    "Keep the breath supported and hold the note still.",
+    "off-key": "Steady, but consistently away from the target. "
+    "Listen to the reference again and match it before singing.",
 }
 
 
@@ -40,7 +42,9 @@ def note_axis(fig, lo, hi):
     lo, hi = int(np.floor(lo)) - 1, int(np.ceil(hi)) + 1
     step = 1 if hi - lo <= 16 else 2
     ticks = list(range(lo, hi + 1, step))
-    fig.update_yaxes(title="Note", tickvals=ticks, ticktext=[pitch.midi_name(m) for m in ticks], range=[lo, hi])
+    fig.update_yaxes(
+        title="Note", tickvals=ticks, ticktext=[pitch.midi_name(m) for m in ticks], range=[lo, hi]
+    )
 
 
 def pitch_chart(times, f0, res):
@@ -49,14 +53,21 @@ def pitch_chart(times, f0, res):
     fig = go.Figure()
     fig.add_scatter(x=t, y=res.target + 0.5, line=dict(width=0), hoverinfo="skip", showlegend=False)
     fig.add_scatter(
-        x=t, y=res.target - 0.5, fill="tonexty", fillcolor="rgba(46,160,67,0.15)",
-        line=dict(width=0), hoverinfo="skip", name="+/-50 cents",
+        x=t,
+        y=res.target - 0.5,
+        fill="tonexty",
+        fillcolor="rgba(46,160,67,0.15)",
+        line=dict(width=0),
+        hoverinfo="skip",
+        name="+/-50 cents",
     )
     fig.add_scatter(x=t, y=res.target, name="Target", line=dict(color=GREEN, width=2, shape="hv"))
     fig.add_scatter(x=times, y=user, name="You", line=dict(color=BLUE, width=2))
     note_axis(fig, min(np.nanmin(user), res.target.min()), max(np.nanmax(user), res.target.max()))
     fig.update_xaxes(title="Time (s)")
-    fig.update_layout(height=400, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=1.08))
+    fig.update_layout(
+        height=400, margin=dict(l=10, r=10, t=10, b=10), legend=dict(orientation="h", y=1.08)
+    )
     return fig
 
 
@@ -64,11 +75,15 @@ def notes_chart(notes):
     labels = [f"{i + 1}. {n['note']}" for i, n in enumerate(notes)]
     cents = [n["cents"] for n in notes]
     # dots, not bars: a spot-on note would be an invisible zero-height bar
-    fig = go.Figure(go.Scatter(
-        x=labels, y=cents, mode="markers",
-        marker=dict(size=14, color=[GREEN if n["in_tune"] else RED for n in notes]),
-        hovertemplate="%{x}: %{y:+.0f} cents<extra></extra>",
-    ))
+    fig = go.Figure(
+        go.Scatter(
+            x=labels,
+            y=cents,
+            mode="markers",
+            marker=dict(size=14, color=[GREEN if n["in_tune"] else RED for n in notes]),
+            hovertemplate="%{x}: %{y:+.0f} cents<extra></extra>",
+        )
+    )
     fig.add_hrect(y0=-50, y1=50, fillcolor="rgba(46,160,67,0.12)", line_width=0)
     fig.add_hline(y=0, line_color="gray", line_width=1)
     lim = max(100, max(abs(c) for c in cents) + 20)
@@ -94,18 +109,25 @@ with st.sidebar:
         name = st.selectbox("Melody", list(melodies.MELODIES))
         base = melodies.MELODIES[name]
         transpose = st.slider(
-            "Transpose (semitones)", -12, 12, 0,
-            help="The melodies are written around middle C. Deeper voices: try -12 (one octave down).",
+            "Transpose (semitones)",
+            -12,
+            12,
+            0,
+            help="The melodies sit around middle C. Deeper voices: try -12 (one octave down).",
         )
         bpm = st.slider("Tempo (BPM)", 50, 160, int(base.bpm))
         ref = melodies.melody(name, transpose, bpm)
         exercise = name
     else:
-        note = st.selectbox("Target note", melodies.NOTE_CHOICES, index=melodies.NOTE_CHOICES.index("A3"))
+        note = st.selectbox(
+            "Target note", melodies.NOTE_CHOICES, index=melodies.NOTE_CHOICES.index("A3")
+        )
         secs = st.slider("Hold for (seconds)", 2, 10, 4)
         ref = melodies.single_note(note, secs)
         transpose, exercise = 0, note
-    octave_free = st.checkbox("Ignore octave", help="Score a take sung an octave above or below the reference.")
+    octave_free = st.checkbox(
+        "Ignore octave", help="Score a take sung an octave above or below the reference."
+    )
 
 practice, voice, past = st.tabs(["Practice", "Voice type", "History"])
 
@@ -131,10 +153,18 @@ with practice:
             quality = classify.quality(quality_model, res.cents)
             cols = st.columns(4)
             if mode == "Melody":
-                cols[0].metric("Notes in tune", f"{res.note_acc:.0f}%", help="Notes whose median error is within +/-50 cents")
+                cols[0].metric(
+                    "Notes in tune",
+                    f"{res.note_acc:.0f}%",
+                    help="Notes whose median error is within +/-50 cents",
+                )
             else:
                 cols[0].metric("Sung note", pitch.note_name(np.nanmedian(f0)))
-            cols[1].metric("Time in tune", f"{res.time_acc:.0f}%", help="Share of sung frames within +/-50 cents")
+            cols[1].metric(
+                "Time in tune",
+                f"{res.time_acc:.0f}%",
+                help="Share of sung frames within +/-50 cents",
+            )
             cols[2].metric("Average error", f"{res.mean_cents:.0f} cents")
             cols[3].metric("Stability", quality.capitalize())
 
@@ -158,9 +188,15 @@ with practice:
             key = (take.file_id, exercise, transpose, octave_free)
             if key not in saved:
                 history.add(
-                    conn, mode="melody" if mode == "Melody" else "note", exercise=exercise,
-                    transpose=transpose, note_acc=res.note_acc, time_acc=res.time_acc,
-                    mean_cents=res.mean_cents, quality=quality, duration=len(y) / pitch.SR,
+                    conn,
+                    mode="melody" if mode == "Melody" else "note",
+                    exercise=exercise,
+                    transpose=transpose,
+                    note_acc=res.note_acc,
+                    time_acc=res.time_acc,
+                    mean_cents=res.mean_cents,
+                    quality=quality,
+                    duration=len(y) / pitch.SR,
                 )
                 saved.add(key)
                 st.toast("Saved to history")
@@ -195,25 +231,40 @@ with voice:
             best = next(iter(probs))
             c1, c2 = st.columns(2)
             c1.metric(
-                "Likely voice type", best.capitalize(), f"{probs[best]:.0%} confidence",
-                delta_color="off", delta_arrow="off",
+                "Likely voice type",
+                best.capitalize(),
+                f"{probs[best]:.0%} confidence",
+                delta_color="off",
+                delta_arrow="off",
             )
             c2.metric("Your range", f"{pitch.midi_name(lo)} - {pitch.midi_name(hi)}")
-            fig = go.Figure(go.Bar(
-                x=[probs[k] for k in synthetic.VOICE_TYPES], y=[k.capitalize() for k in synthetic.VOICE_TYPES],
-                orientation="h", marker_color=[BLUE if k == best else "lightgray" for k in synthetic.VOICE_TYPES],
-            ))
+            fig = go.Figure(
+                go.Bar(
+                    x=[probs[k] for k in synthetic.VOICE_TYPES],
+                    y=[k.capitalize() for k in synthetic.VOICE_TYPES],
+                    orientation="h",
+                    marker_color=[
+                        BLUE if k == best else "lightgray" for k in synthetic.VOICE_TYPES
+                    ],
+                )
+            )
             fig.update_xaxes(range=[0, 1], tickformat=".0%")
             fig.update_layout(height=220, margin=dict(l=10, r=10, t=10, b=10))
             st.plotly_chart(fig, key="voice_chart")
             # the built-in melodies are centred around G4 (MIDI 67)
             shift = int(np.clip(round(mid - 67), -12, 12))
             if abs(shift) >= 3:
-                st.caption(f"Tip: set Transpose to about {shift:+d} so the melodies sit in the middle of your range.")
+                st.caption(
+                    f"Tip: set Transpose to about {shift:+d} so the melodies sit "
+                    "in the middle of your range."
+                )
     st.markdown("**Typical ranges**")
     st.dataframe(
         pd.DataFrame(
-            [(k.capitalize(), pitch.midi_name(a), pitch.midi_name(b)) for k, (a, b) in synthetic.RANGES.items()],
+            [
+                (k.capitalize(), pitch.midi_name(a), pitch.midi_name(b))
+                for k, (a, b) in synthetic.RANGES.items()
+            ],
             columns=["Voice type", "Low", "High"],
         ),
         hide_index=True,
@@ -234,14 +285,27 @@ with past:
         pick = st.selectbox("Exercise", ["All"] + sorted(df.exercise.unique()), key="hist_ex")
         view = df if pick == "All" else df[df.exercise == pick]
         metric = st.radio(
-            "Show", ["time_acc", "note_acc", "mean_cents"], horizontal=True, key="hist_metric",
-            format_func={"time_acc": "Time in tune %", "note_acc": "Notes in tune %", "mean_cents": "Average error (cents)"}.get,
+            "Show",
+            ["time_acc", "note_acc", "mean_cents"],
+            horizontal=True,
+            key="hist_metric",
+            format_func={
+                "time_acc": "Time in tune %",
+                "note_acc": "Notes in tune %",
+                "mean_cents": "Average error (cents)",
+            }.get,
         )
         fig = px.line(
-            view, x="created", y=metric, color="exercise", markers=True,
+            view,
+            x="created",
+            y=metric,
+            color="exercise",
+            markers=True,
             color_discrete_sequence=px.colors.qualitative.Set2,
         )
-        fig.update_layout(height=350, margin=dict(l=10, r=10, t=10, b=10), xaxis_title=None, yaxis_title=None)
+        fig.update_layout(
+            height=350, margin=dict(l=10, r=10, t=10, b=10), xaxis_title=None, yaxis_title=None
+        )
         st.plotly_chart(fig, key="history_chart")
 
         st.dataframe(

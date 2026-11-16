@@ -130,7 +130,9 @@ def test_folder_voices_reads_labelled_folders(tmp_path):
     rng = np.random.default_rng(9)
     for kind in ("bass", "soprano"):
         (tmp_path / kind).mkdir()
-        sf.write(tmp_path / kind / "take.wav", synthetic.voice(kind, seconds=6.5, rng=rng), pitch.SR)
+        sf.write(
+            tmp_path / kind / "take.wav", synthetic.voice(kind, seconds=6.5, rng=rng), pitch.SR
+        )
     (tmp_path / "notes.txt").write_text("ignored")
     X, y = train.folder_voices(tmp_path)
     assert X.shape == (4, 29)  # two 3 s chunks per 6.5 s file

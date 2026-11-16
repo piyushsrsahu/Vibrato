@@ -38,29 +38,29 @@ class Reference:
     def transpose(self, semis):
         if semis == 0:
             return self
-        shifted = tuple(
-            (n if n == REST else librosa.midi_to_note(librosa.note_to_midi(n) + semis, unicode=False), b)
-            for n, b in self.notes
-        )
-        return replace(self, notes=shifted)
+
+        def move(n):
+            if n == REST:
+                return n
+            return librosa.midi_to_note(librosa.note_to_midi(n) + semis, unicode=False)
+
+        return replace(self, notes=tuple((move(n), b) for n, b in self.notes))
 
     def at_tempo(self, bpm):
         return replace(self, bpm=float(bpm))
 
 
 # Traditional / public-domain tunes, written in C so transposition is easy to reason about.
-MELODIES = {
-    m.name: m
-    for m in [
-        Reference("C major scale", parse("C4 D4 E4 F4 G4 A4 B4 C5:2"), 100),
-        Reference("Sargam (aroh-avroh)", parse("C4 D4 E4 F4 G4 A4 B4 C5:2 B4 A4 G4 F4 E4 D4 C4:2"), 100),
-        Reference("Five-note warm-up", parse("C4 D4 E4 F4 G4 F4 E4 D4 C4:2"), 110),
-        Reference("Major arpeggio", parse("C4 E4 G4 C5:2 G4 E4 C4:2"), 90),
-        Reference("Twinkle Twinkle", parse("C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2"), 100),
-        Reference("Mary Had a Little Lamb", parse("E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2"), 110),
-        Reference("Ode to Joy", parse("E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2"), 100),
-    ]
-}
+TUNES = [
+    ("C major scale", "C4 D4 E4 F4 G4 A4 B4 C5:2", 100),
+    ("Sargam (aroh-avroh)", "C4 D4 E4 F4 G4 A4 B4 C5:2 B4 A4 G4 F4 E4 D4 C4:2", 100),
+    ("Five-note warm-up", "C4 D4 E4 F4 G4 F4 E4 D4 C4:2", 110),
+    ("Major arpeggio", "C4 E4 G4 C5:2 G4 E4 C4:2", 90),
+    ("Twinkle Twinkle", "C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2", 100),
+    ("Mary Had a Little Lamb", "E4 D4 C4 D4 E4 E4 E4:2 D4 D4 D4:2 E4 G4 G4:2", 110),
+    ("Ode to Joy", "E4 E4 F4 G4 G4 F4 E4 D4 C4 C4 D4 E4 E4:1.5 D4:0.5 D4:2", 100),
+]
+MELODIES = {name: Reference(name, parse(notes), bpm) for name, notes, bpm in TUNES}
 
 NOTE_CHOICES = [librosa.midi_to_note(m, unicode=False) for m in range(36, 85)]  # C2..C6
 
@@ -109,7 +109,10 @@ def synth(ref, sr=SR):
             continue
         f = librosa.note_to_hz(name)
         t = np.arange(b - a) / sr
-        tone = sum(amp * np.sin(2 * np.pi * f * h * t) for h, amp in [(1, 1.0), (2, 0.5), (3, 0.25), (4, 0.12)])
+        tone = sum(
+            amp * np.sin(2 * np.pi * f * h * t)
+            for h, amp in [(1, 1.0), (2, 0.5), (3, 0.25), (4, 0.12)]
+        )
         env = np.ones_like(t)
         n_in, n_out = min(fade_in, len(t) // 2), min(fade_out, len(t) // 2)
         env[:n_in] = np.linspace(0, 1, n_in)

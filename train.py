@@ -1,7 +1,7 @@
 """Train the voice-type and singing-quality models and save them to models/.
 
-    python train.py                            # synthetic data
-    python train.py --voice-data data/voice    # real takes in data/voice/<type>/*.wav
+python train.py                            # synthetic data
+python train.py --voice-data data/voice    # real takes in data/voice/<type>/*.wav
 """
 
 import argparse
@@ -66,7 +66,9 @@ def quality_set(n, seed=0):
 
 
 def forest(seed):
-    return RandomForestClassifier(n_estimators=200, min_samples_leaf=2, random_state=seed, n_jobs=-1)
+    return RandomForestClassifier(
+        n_estimators=200, min_samples_leaf=2, random_state=seed, n_jobs=-1
+    )
 
 
 def fit(X, y, names, seed=0):
@@ -95,10 +97,16 @@ def fit(X, y, names, seed=0):
 
 
 def main():
-    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--voice-data", help="folder with bass/ tenor/ alto/ soprano/ subfolders of audio")
+    ap = argparse.ArgumentParser(
+        description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter
+    )
+    ap.add_argument(
+        "--voice-data", help="folder with bass/ tenor/ alto/ soprano/ subfolders of audio"
+    )
     ap.add_argument("--n-voice", type=int, default=150, help="synthetic clips per voice type")
-    ap.add_argument("--n-quality", type=int, default=400, help="synthetic contours per quality label")
+    ap.add_argument(
+        "--n-quality", type=int, default=400, help="synthetic contours per quality label"
+    )
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", default=str(MODEL_DIR))
     args = ap.parse_args()

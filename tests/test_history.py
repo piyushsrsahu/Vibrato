@@ -13,8 +13,16 @@ def conn(tmp_path):
 
 
 def row(**kw):
-    base = dict(mode="melody", exercise="Ode to Joy", transpose=0, note_acc=80.0,
-                time_acc=75.0, mean_cents=22.5, quality="steady", duration=8.2)
+    base = dict(
+        mode="melody",
+        exercise="Ode to Joy",
+        transpose=0,
+        note_acc=80.0,
+        time_acc=75.0,
+        mean_cents=22.5,
+        quality="steady",
+        duration=8.2,
+    )
     return {**base, **kw}
 
 

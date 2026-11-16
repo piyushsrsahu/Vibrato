@@ -21,7 +21,16 @@ CREATE TABLE IF NOT EXISTS sessions (
     duration    REAL
 )
 """
-COLUMNS = ("mode", "exercise", "transpose", "note_acc", "time_acc", "mean_cents", "quality", "duration")
+COLUMNS = (
+    "mode",
+    "exercise",
+    "transpose",
+    "note_acc",
+    "time_acc",
+    "mean_cents",
+    "quality",
+    "duration",
+)
 
 
 def db_path():

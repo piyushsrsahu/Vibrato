@@ -50,7 +50,9 @@ def voice(kind, seconds=3.0, sr=SR, rng=None):
     midi = np.repeat(notes, int(np.ceil(n / k)))[:n]
     # portamento between notes, then vibrato and a bit of slow jitter
     glide = int(0.05 * sr)
-    midi = np.convolve(np.pad(midi, glide, mode="edge"), np.ones(glide) / glide, mode="same")[glide:-glide]
+    midi = np.convolve(np.pad(midi, glide, mode="edge"), np.ones(glide) / glide, mode="same")[
+        glide:-glide
+    ]
     t = np.arange(n) / sr
     midi = midi + rng.uniform(0.1, 0.5) * np.sin(2 * np.pi * rng.uniform(4.5, 6.5) * t)
     midi = midi + 0.1 * np.cumsum(rng.normal(0, 1, n)) / np.sqrt(sr)

@@ -20,9 +20,7 @@ def track(y, sr=SR, hop=HOP, fmin=FMIN, fmax=FMAX):
 
     Returns (times, f0, voiced_prob). f0 is in Hz with NaN for unvoiced frames.
     """
-    f0, _, prob = librosa.pyin(
-        y, fmin=fmin, fmax=fmax, sr=sr, frame_length=FRAME, hop_length=hop
-    )
+    f0, _, prob = librosa.pyin(y, fmin=fmin, fmax=fmax, sr=sr, frame_length=FRAME, hop_length=hop)
     times = librosa.times_like(f0, sr=sr, hop_length=hop)
     return times, f0, prob
 

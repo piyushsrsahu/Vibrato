@@ -149,8 +149,16 @@ def test_history_and_clear(db):
     """UC4: review progress, then clear it."""
     conn = history.connect(db)
     for acc in (40, 60, 80):
-        history.add(conn, mode="melody", exercise="Ode to Joy", note_acc=acc, time_acc=acc,
-                    mean_cents=100 - acc, quality="steady", duration=8)
+        history.add(
+            conn,
+            mode="melody",
+            exercise="Ode to Joy",
+            note_acc=acc,
+            time_acc=acc,
+            mean_cents=100 - acc,
+            quality="steady",
+            duration=8,
+        )
     conn.close()
     at = AppTest.from_file(APP, default_timeout=60).run()
     m = metrics(at)
