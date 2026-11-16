@@ -1,11 +1,12 @@
 {
   "sklearn": "1.9.1",
   "voice_type": {
-    "data": "synthetic",
-    "train_size": 480,
-    "test_size": 120,
-    "accuracy": 0.9583,
-    "cv5_accuracy": 0.9417,
+    "data": "folder:datasets/voice + 600 synthetic (training only)",
+    "train_size": 1371,
+    "test_size": 259,
+    "accuracy": 0.9459,
+    "cv_folds": 4,
+    "cv_accuracy": 0.892,
     "labels": [
       "alto",
       "bass",
@@ -14,102 +15,134 @@
     ],
     "confusion": [
       [
-        29,
+        61,
         0,
-        1,
-        0
+        0,
+        3
       ],
       [
         0,
-        30,
+        57,
         0,
-        0
+        6
       ],
       [
         1,
         0,
-        29,
-        0
+        64,
+        2
       ],
       [
-        1,
+        0,
         2,
         0,
-        27
+        63
+      ]
+    ],
+    "cv_confusion": [
+      [
+        233,
+        0,
+        17,
+        11
+      ],
+      [
+        0,
+        228,
+        0,
+        16
+      ],
+      [
+        19,
+        0,
+        238,
+        3
+      ],
+      [
+        25,
+        19,
+        1,
+        220
       ]
     ],
     "per_class": {
       "alto": {
-        "precision": 0.9354838709677419,
-        "recall": 0.9666666666666667,
-        "f1-score": 0.9508196721311475,
-        "support": 30.0
+        "precision": 0.9838709677419355,
+        "recall": 0.953125,
+        "f1-score": 0.9682539682539683,
+        "support": 64.0
       },
       "bass": {
-        "precision": 0.9375,
-        "recall": 1.0,
-        "f1-score": 0.967741935483871,
-        "support": 30.0
+        "precision": 0.9661016949152542,
+        "recall": 0.9047619047619048,
+        "f1-score": 0.9344262295081968,
+        "support": 63.0
       },
       "soprano": {
-        "precision": 0.9666666666666667,
-        "recall": 0.9666666666666667,
-        "f1-score": 0.9666666666666667,
-        "support": 30.0
+        "precision": 1.0,
+        "recall": 0.9552238805970149,
+        "f1-score": 0.9770992366412213,
+        "support": 67.0
       },
       "tenor": {
-        "precision": 1.0,
-        "recall": 0.9,
-        "f1-score": 0.9473684210526315,
-        "support": 30.0
+        "precision": 0.8513513513513513,
+        "recall": 0.9692307692307692,
+        "f1-score": 0.9064748201438849,
+        "support": 65.0
       },
-      "accuracy": 0.9583333333333334,
+      "accuracy": 0.9459459459459459,
       "macro avg": {
-        "precision": 0.9599126344086022,
-        "recall": 0.9583333333333334,
-        "f1-score": 0.9581491738335791,
-        "support": 120.0
+        "precision": 0.9503310035021353,
+        "recall": 0.9455853886474223,
+        "f1-score": 0.9465635636368178,
+        "support": 259.0
       },
       "weighted avg": {
-        "precision": 0.9599126344086021,
-        "recall": 0.9583333333333334,
-        "f1-score": 0.9581491738335791,
-        "support": 120.0
+        "precision": 0.9504632685443348,
+        "recall": 0.9459459459459459,
+        "f1-score": 0.9468093381914466,
+        "support": 259.0
       }
     },
     "top_features": [
       [
         "pitch_p50",
-        0.1901
+        0.2119
       ],
       [
         "pitch_p5",
-        0.1473
+        0.1564
       ],
       [
         "pitch_p95",
-        0.1213
+        0.0733
       ],
       [
-        "mfcc8_std",
-        0.0615
-      ],
-      [
-        "mfcc11_std",
-        0.0544
-      ],
-      [
-        "mfcc10_std",
-        0.0544
-      ],
-      [
-        "mfcc1_mean",
-        0.0498
+        "mfcc9_mean",
+        0.0666
       ],
       [
         "mfcc12_std",
-        0.0405
+        0.0431
+      ],
+      [
+        "mfcc11_std",
+        0.0403
+      ],
+      [
+        "mfcc1_mean",
+        0.04
+      ],
+      [
+        "mfcc7_std",
+        0.0276
       ]
+    ],
+    "test_singers": [
+      "alto/4",
+      "bass/4",
+      "soprano/2",
+      "tenor/2"
     ]
   },
   "quality": {
@@ -117,7 +150,8 @@
     "train_size": 960,
     "test_size": 240,
     "accuracy": 0.9917,
-    "cv5_accuracy": 0.9875,
+    "cv_folds": 5,
+    "cv_accuracy": 0.9875,
     "labels": [
       "off-key",
       "steady",
@@ -138,6 +172,23 @@
         0,
         1,
         79
+      ]
+    ],
+    "cv_confusion": [
+      [
+        399,
+        1,
+        0
+      ],
+      [
+        3,
+        393,
+        4
+      ],
+      [
+        0,
+        7,
+        393
       ]
     ],
     "per_class": {
