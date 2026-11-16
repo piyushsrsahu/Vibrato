@@ -82,6 +82,13 @@ so a slower or faster take still lines up note for note. In "ignore octave"
 mode the difference is folded to the nearest octave before taking the
 absolute value.
 
+The alignment is made transposition-invariant: DTW is run for every global
+key offset from -12 to +12 semitones in 0.5 steps (+/-6 in "ignore octave"
+mode) and the path with the lowest cost per step is kept. Without this, a take
+sung in the wrong key gets partial credit because DTW warps wrong notes onto
+other reference notes that share their pitch. The score itself is still
+computed on absolute pitch along the chosen path.
+
 **Scoring:**
 - per note: median signed cents error over the take frames aligned to that
   note (median ignores scoops at note boundaries); in tune if |median| <= 50,

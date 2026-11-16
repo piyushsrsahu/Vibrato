@@ -72,3 +72,16 @@ that covers the singer's whole comfortable range.
 - Technique folders (`straight`, `vibrato`, ...) are a natural source of
   "steady" examples for the quality model; "wobbly" and "off-key" examples
   are not labelled in VocalSet and would need to be generated or annotated.
+
+## Transposition-invariant alignment (finding during increment 2)
+
+- DTW minimises cost, so if the cost is absolute pitch difference it will
+  happily misalign a wrongly-pitched take to make it look better: in a C major
+  scale sung one semitone sharp, the sung E (really F) gets matched to the
+  reference F and is reported as in tune.
+- Query-by-humming systems face the same problem and normalise for key
+  before matching. Normalising by mean/median pitch is fragile (a long-held
+  note shifts the median by several semitones - this broke a test), so the
+  project searches all global offsets in half-semitone steps (49 DTW runs,
+  ~0.2 s for a 15 s take) and keeps the cheapest alignment. Scoring then
+  uses absolute pitch along that alignment.
