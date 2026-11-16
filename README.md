@@ -9,7 +9,8 @@ faster than the reference.
 - **Dynamic Time Warping** (`librosa.sequence.dtw`) to line your take up with the reference
 - Score: **% of notes in tune** (within +/-50 cents), % of time in tune, average cents error
 - Pitch-vs-target chart and a per-note error chart
-- **Voice-type classifier** (soprano / alto / tenor / bass) from pitch range + MFCC timbre features
+- **Voice-type classifier** (soprano / alto / tenor / bass) from pitch range + MFCC timbre features,
+  trained on recordings of 16 real choir singers
 - **Stability classifier** that rates a take as steady / wobbly / off-key
 - Practice **history in SQLite** with a progress chart
 
@@ -67,6 +68,7 @@ Cents: `1200 * log2(f / f_target)`; 100 cents = 1 semitone.
 ```
 app.py                 Streamlit UI
 train.py               trains both classifiers and writes models/
+evaluate_voice.py      compares voice-type models on real singers left out of training
 vibrato/
   pitch.py             audio loading, pYIN, Hz <-> note/cents
   melodies.py          built-in melodies, transpose/tempo, target contour, synth
@@ -86,7 +88,7 @@ docs/                  proposal, requirements, design, testing, plan, report
 pytest
 ```
 
-93 tests run in about 30 seconds:
+96 tests run in about 40 seconds:
 
 | File | Level | What it covers |
 |---|---|---|
@@ -98,7 +100,7 @@ pytest
 | `test_integration.py` | integration | synthesised audio -> pYIN -> DTW -> score |
 | `test_app.py` | functional | the real Streamlit app driven headlessly, one test per use case |
 
-Coverage: `pytest --cov=vibrato --cov=app --cov=train` (98% at the last run).
+Coverage: `pytest --cov=vibrato --cov=app --cov=train` (99% at the last run).
 
 ## Retraining the models
 
@@ -106,31 +108,38 @@ Coverage: `pytest --cov=vibrato --cov=app --cov=train` (98% at the last run).
 python train.py
 ```
 
-By default both models are trained on synthetic data (see
-`vibrato/synthetic.py`): a source-filter voice model singing short scales in
-each voice type's range, and simulated pitch-error contours for
-steady/wobbly/off-key. This keeps the repo small and the training
-reproducible, but the reported accuracy (`docs/model_results.md`) is accuracy
-on synthetic data, not on real singers.
+trains both models on synthetic data only (see `vibrato/synthetic.py`): a
+source-filter voice model singing short scales in each voice type's range, and
+simulated pitch-error contours for steady/wobbly/off-key. It needs no
+downloads and reproduces the stability model exactly. It also overwrites the
+bundled voice model with a synthetic-only one, which is far less accurate on
+real voices, so use the command below to rebuild that one.
 
-To train the voice-type model on real recordings, put audio files in one
-folder per voice type and pass the folder:
-
-```
-data/voice/
-  bass/     *.wav
-  tenor/    *.wav
-  alto/     *.wav
-  soprano/  *.wav
-```
+The bundled **voice-type model** was trained on real singers from the
+[Choral Singing Dataset](https://zenodo.org/records/2649950) (Cuesta et al.,
+2018; CC BY-NC 4.0): 16 singers of one choir, four per section, recorded
+individually. To rebuild it, download `ChoralSingingDataset.zip` (1.1 GB) into
+`datasets/csd/`, unzip it, and link each track into one folder per voice type
+and singer:
 
 ```bash
-python train.py --voice-data data/voice
+for f in datasets/csd/ChoralSingingDataset/CSD_*_[1-4].wav; do
+  b=$(basename "$f" .wav); sec=$(echo "$b" | cut -d_ -f3); n=$(echo "$b" | cut -d_ -f4)
+  mkdir -p "datasets/voice/$sec/$n" && ln -sf "$PWD/$f" "datasets/voice/$sec/$n/"
+done
+python train.py --voice-data datasets/voice
+python evaluate_voice.py datasets/voice      # comparison table, about 5 minutes
 ```
 
-For VocalSet (Wilkins et al., ISMIR 2018; CC BY 4.0, on Zenodo), copy each
-singer's files into the folder matching their voice type. Long files are cut
-into 3-second chunks.
+Any recordings work the same way, laid out as `<voice type>/<singer>/*.wav`.
+Files are cut into 6-second excerpts and evaluation always holds out whole
+singers, so the score is for voices the model has never heard. Synthetic scales
+are added to the training side to cover full-range takes like the ones the app
+asks for. `datasets/` is git-ignored.
+
+On singers left out of training the voice model gets 89% of 6-second excerpts
+and 99% of whole recordings right; the old synthetic-only model got 48%. Details
+and the comparison with other feature sets are in `docs/model_results.md`.
 
 ## Limitations
 
@@ -138,7 +147,9 @@ into 3-second chunks.
 - Monophonic voice only; background music confuses the pitch tracker.
 - Two identical notes in a row (e.g. the start of *Twinkle Twinkle*) cannot be
   told apart by pitch alone, so they are scored as one region.
-- The bundled models are trained on synthetic data.
+- The voice model has only seen 16 singers from one choir, recorded with studio
+  microphones; a laptop mic changes the timbre features. The stability model is
+  trained on synthetic error contours only.
 - Equal temperament with A4 = 440 Hz.
 
 ## Documentation

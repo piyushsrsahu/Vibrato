@@ -107,3 +107,36 @@ problems hit. Used as input for the final report.
   project plan actuals.
 - Final numbers: 93 tests, 98% coverage, 0.84 KLOC source, 0.56 s to analyse
   an 11 s take on an Apple M1.
+
+## Increment 6 - Voice model on real singers
+
+- Measured the synthetic-only voice model on real recordings for the first
+  time: 47.8% on choir singers (chance 25%). Altos were called soprano, tenors
+  bass or soprano. The 96% from increment 3 was only separability of synthetic data.
+- Dataset: Choral Singing Dataset (Cuesta et al., 2018), 16 singers, 4 per
+  SATB section, close-mic tracks of three pieces, 1.1 GB, CC BY-NC 4.0. Chosen
+  over VocalSet because the section label is in the file name. Kept outside
+  git in `datasets/`, linked into `datasets/voice/<type>/<singer>/`.
+- Checked that singer numbers mean the same person in all three pieces (an
+  MFCC speaker-ID model trained on two pieces picked the right singer in the
+  third 63-100% of the time, chance 25%).
+- `train.py`:
+  - `folder_voices` reads `<type>/<singer>/*.wav`, cuts 6 s excerpts, skips
+    excerpts less than half voiced, and returns the singer of each excerpt.
+  - `fit` takes `groups` and holds out whole singers (`StratifiedGroupKFold`)
+    for both the test split and CV. A random split gave 96.6% against 90.2%
+    on unseen singers, because it rewards recognising the person.
+  - `fit` takes `extra` training-only data; the 600 synthetic scales are
+    added there so the model also sees full-range takes, without ever being
+    scored on them. Reports a CV confusion matrix over every excerpt.
+- `evaluate_voice.py` compares six setups on unseen singers (excerpts and
+  whole recordings). Pitch-only features were best on 6 s excerpts (92.1%) but
+  the full 29-feature set trained on real + synthetic data was best on whole
+  recordings (99.3%), which is what the app classifies, so that one ships.
+  6 s excerpts beat 3 s (90.4% vs 87.2%).
+- Result: 94.6% on the held-out fold (alto/4, bass/4, soprano/2, tenor/2),
+  89.2% 4-fold CV. Stability model unchanged (byte-identical file).
+- Tests: 3 new in `test_classify.py` (whole-singer split, training-only extra
+  data, `--voice-data` CLI path). 96 tests, 99% coverage.
+- Refreshed `confusion.png` and `voice_type.png` (Tenor 89% on the demo
+  take), added `voice_models.png`.

@@ -16,6 +16,10 @@ Principles:
   `VIBRATO_DB` environment variable).
 - Random generators are seeded; the classifier tests use seeds that were not
   used for training.
+- Accuracy on real singers needs the 1 GB Choral Singing Dataset, which is not
+  in the repo, so it is measured separately (`evaluate_voice.py`, results in
+  `model_results.md`). The unit tests check the evaluation logic itself:
+  whole singers held out, synthetic clips used for training only.
 
 ## 2. Traceability (requirements -> tests)
 
@@ -30,7 +34,7 @@ Principles:
 | FR7 chart | `test_practise_melody_and_save` (chart keys present) |
 | FR8 scores | `test_perfect_take`, `test_small_error_still_in_tune`, `test_semitone_sharp_is_out_of_tune`, `test_single_wrong_note_is_caught` |
 | FR9 ignore octave | `test_octave_down_needs_octave_free`, `test_octave_lower_with_octave_free`, `test_ignore_octave` |
-| FR10 voice type | `test_voice_model_on_unseen_clips`, `test_bass_and_soprano_are_never_confused`, `test_voice_type` |
+| FR10 voice type | `test_voice_model_on_unseen_clips`, `test_bass_and_soprano_are_never_confused`, `test_voice_type`, `test_fit_holds_out_whole_singers`, `test_fit_extra_data_is_training_only`, `test_train_cli_with_real_folder` |
 | FR11 stability | `test_quality_on_scored_takes`, `test_quality_on_synthesised_audio`, `test_wrong_key_is_flagged` |
 | FR12 save | `test_add_and_fetch_round_trip`, `test_practise_melody_and_save` (saved exactly once) |
 | FR13 history, clear | `test_fetch_*`, `test_clear`, `test_history_and_clear` |
@@ -58,16 +62,18 @@ Principles:
 | TC14 | `test_silent_take_shows_warning` | 3 s silent recording | warning, no metrics, nothing saved | Pass |
 | TC15 | `test_voice_type` | synthetic bass scale | "Bass" | Pass |
 | TC16 | `test_history_and_clear` | 3 stored sessions, then clear | "Sessions 3", then empty | Pass |
+| TC17 | `test_fit_holds_out_whole_singers` | 2 classes x 3 singers x 4 clips | test fold = one whole singer per class, every clip predicted once in CV | Pass |
+| TC18 | `test_train_cli_with_real_folder` | `<type>/<singer>/take.wav` folder + 16 synthetic clips | synthetic clips never in the test set, model predicts all 4 types | Pass |
 
 ## 4. Results
 
 ```
 $ pytest --cov=vibrato --cov=app --cov=train
-93 passed in ~30 s
+96 passed in ~37 s
 
 Name                   Stmts   Miss  Cover
 app.py                   165      1    99%
-train.py                  94      7    93%
+train.py                 117      2    98%
 vibrato/classify.py       13      0   100%
 vibrato/features.py       27      0   100%
 vibrato/history.py        34      0   100%
@@ -75,7 +81,7 @@ vibrato/melodies.py       75      0   100%
 vibrato/pitch.py          35      0   100%
 vibrato/scoring.py        55      1    98%
 vibrato/synthetic.py      73      0   100%
-TOTAL                    572      9    98%
+TOTAL                    595      4    99%
 ```
 
 | File | Tests |
@@ -84,10 +90,10 @@ TOTAL                    572      9    98%
 | test_melodies.py | 10 |
 | test_scoring.py | 17 |
 | test_integration.py | 7 |
-| test_classify.py | 20 |
+| test_classify.py | 23 |
 | test_history.py | 9 |
 | test_app.py | 12 |
-| **Total** | **93** |
+| **Total** | **96** |
 
 ## 5. Defects found by testing
 
@@ -98,6 +104,8 @@ TOTAL                    572      9    98%
 | D3 | Manual | Per-note bar chart showed nothing for notes sung spot on (zero-height bars) | Dot chart with a +/-50 cent band |
 | D4 | Manual | Exercise lines in the history chart had near-identical colours | Qualitative colour palette |
 | D5 | Model evaluation | Voice model confused soprano/alto (83%) because training clips were random notes, unlike the scale the app asks for | Training clips are scales over 50-100% of the range (96%) |
+| D6 | Evaluation on real singers | The synthetic-only voice model scored 47.8% on real choir singers (50% of whole recordings); altos were called soprano, tenors bass or soprano | Retrained on the Choral Singing Dataset plus synthetic scales: 90.4% of excerpts, 99.3% of whole recordings of unseen singers |
+| D7 | Evaluation on real singers | A random 80/20 split reported 96.6% because excerpts of the same singer were in both train and test | Splits hold out whole singers (`StratifiedGroupKFold`); honest figure 90.2% for the same model |
 
 ## 6. Manual test log
 
@@ -105,5 +113,5 @@ TOTAL                    572      9    98%
 |---|---|
 | Start app (`streamlit run app.py`) | Three tabs, sidebar defaults to C major scale at 100 BPM |
 | Upload a generated take: scale at 80 BPM, 5.5 Hz vibrato, A4 70 cents flat | 88% notes, 87% time, 19 cents, Steady; tip names A4 (-70 cents); A4 dot red, others green |
-| Voice tab: synthetic tenor scale | Tenor 84%, range D#3-A#4, tip to transpose |
+| Voice tab: synthetic tenor scale | Tenor 84%, range D#3-A#4, tip to transpose (Tenor 89% after retraining on real singers) |
 | History tab with 7 seeded sessions + the new take | 8 sessions, progress chart per exercise, labelled table |

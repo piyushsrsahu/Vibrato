@@ -111,8 +111,14 @@ fraction in tune. The oscillation rate is what separates healthy vibrato
 formant resonators scaled per voice type) as short scales inside each voice
 type's range, and (b) simulated cents-error contours for each quality label,
 including scoops at note changes and deliberately overlapping class
-boundaries. `train.py --voice-data DIR` retrains the voice model on real
-recordings arranged as `DIR/<type>/*.wav`.
+boundaries.
+
+The bundled voice model is trained on real recordings from the Choral Singing
+Dataset (16 singers, 4 per section) with `train.py --voice-data DIR`, where
+`DIR/<type>/<singer>/*.wav`. Files are cut into 6 s excerpts, excerpts less than
+half voiced are skipped, and evaluation folds hold out whole singers
+(`StratifiedGroupKFold`) so scores are for unseen voices. The synthetic scales
+are added to the training folds only, to cover full-range takes.
 
 ## 6. Database schema
 
@@ -139,5 +145,7 @@ CREATE TABLE sessions (
 | After-recording analysis | Real-time WebRTC stream | Streamlit reruns the script per interaction; real-time needs extra components |
 | DTW on pitch only | DTW on chroma/MFCC | Pitch is what we score; chroma would also match timbre noise |
 | RandomForest | SVM, small CNN | Small tabular data, no scaling needed, gives feature importance |
-| Synthetic training data bundled | Ship VocalSet-trained model | VocalSet is several GB; training script accepts real labelled folders |
+| Voice model trained on Choral Singing Dataset + synthetic scales | Synthetic only; VocalSet | Synthetic-only scored 48% on real singers; CSD has section labels and 4 singers per type for singer-independent testing |
+| Evaluate by held-out singer | Random split | Random split rewards recognising the person (96.6% vs 90.2%) |
+| Keep MFCCs with pitch percentiles | Pitch percentiles only | Pitch-only is 2 points better on 6 s excerpts, but the full set is best on whole takes (99.3%), which is what the app classifies |
 | SQLite | JSON files, PostgreSQL | Transactions + SQL queries with no server |
